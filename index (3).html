@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A visual campaign exploring NYC shooting incidents and victims through public data.">
+<title>NYC, In Focus — Understanding Gun Violence</title>
+<style>
+:root {
+  --ink:#171717; --muted:#666; --paper:#f7f6f3; --white:#fff;
+  --line:#dedbd5; --accent:#a94f4a; --accent-soft:#f1e2df;
+  --bluegray:#71889a; --sand:#c58a75; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+a{color:inherit}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:20}
+nav{position:sticky;top:0;z-index:10;background:rgba(247,246,243,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--max);margin:auto;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font-weight:800;letter-spacing:.12em;font-size:.78rem;text-transform:uppercase}
+.nav-links{display:flex;gap:18px;font-size:.8rem}
+.nav-links a{text-decoration:none;color:var(--muted)}
+section{padding:100px 24px;scroll-margin-top:70px}
+.inner{max-width:var(--max);margin:auto}
+.kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(3.4rem,9vw,7.8rem);line-height:.92;letter-spacing:-.075em;max-width:950px;margin:26px 0}
+h2{font-size:clamp(2.2rem,5vw,4.6rem);line-height:1;letter-spacing:-.055em;max-width:850px;margin:18px 0 24px}
+h3{font-size:1.15rem;letter-spacing:-.02em}
+.lede{font-size:clamp(1.05rem,2vw,1.35rem);max-width:650px;color:#4e4c49}
+.hero{min-height:86vh;display:flex;align-items:center;background:var(--paper);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:44vw;height:44vw;min-width:330px;min-height:330px;border:1px solid #d7c9c3;border-radius:50%;right:-13vw;bottom:-22vw;box-shadow:0 0 0 38px rgba(169,79,74,.035),0 0 0 80px rgba(169,79,74,.025)}
+.hero .inner{position:relative;z-index:1}
+.hero-mark{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);padding:8px 12px;border-radius:99px;font-size:.75rem;color:var(--muted)}
+.dot{width:8px;height:8px;background:var(--accent);border-radius:50%}
+.hero-bottom{display:flex;align-items:center;gap:14px;margin-top:46px;color:var(--muted);font-size:.85rem}
+.arrow{font-size:1.2rem;color:var(--accent)}
+.dark{background:#1b1b1b;color:#f8f6f2}
+.dark .lede,.dark .muted{color:#c4c0bb}
+.dark .kicker{color:#d99b8e}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.note{border-left:2px solid var(--accent);padding:8px 0 8px 18px;color:var(--muted);font-size:.92rem}
+.interview-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:42px}
+.interview-strip div{padding:20px;border:1px solid #454545;border-radius:14px}
+.interview-strip strong{display:block;font-size:1.02rem;margin-bottom:6px}
+.interview-strip span{color:#c4c0bb;font-size:.84rem}
+.evidence{background:#fff}
+.chart-card{background:#fbfaf8;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,34px);margin-top:35px}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.period{font-size:.76rem;color:var(--muted);letter-spacing:.04em}
+.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin:30px 0 12px}
+.bar-group{display:flex;flex-direction:column;gap:10px}
+.bar-label{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+.bar-track{height:16px;background:#e9e6e1;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:20px;transition:width .6s ease}
+.fill-25{background:var(--bluegray)} .fill-26{background:var(--accent)}
+.big-number{font-size:clamp(2.8rem,6vw,5rem);font-weight:800;letter-spacing:-.07em;line-height:1}
+.change{display:inline-block;background:var(--accent-soft);color:#773a35;padding:7px 11px;border-radius:99px;font-size:.8rem;font-weight:700;margin-top:12px}
+.chart-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:22px}
+.key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:99px;cursor:pointer;font:inherit;font-size:.82rem}
+button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.insight{padding:24px;border-radius:18px;background:#f3f1ed}
+.insight .num{font-size:clamp(2.5rem,5vw,4rem);font-weight:800;letter-spacing:-.06em}
+.insight p{color:var(--muted);margin-bottom:0}
+.caution{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:24px}
+.turn-quote{font-size:clamp(1.6rem,3.5vw,3rem);line-height:1.15;letter-spacing:-.04em;max-width:850px}
+.turn-quote em{font-style:normal;color:#d99b8e}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.step{border-top:1px solid #555;padding-top:16px}
+.step b{font-size:.72rem;color:#d99b8e;letter-spacing:.12em}
+.step p{color:#c4c0bb;font-size:.9rem;margin:8px 0 0}
+.ask{background:var(--accent-soft)}
+.ask-box{display:flex;justify-content:space-between;gap:30px;align-items:end;flex-wrap:wrap}
+.cta{display:inline-block;background:var(--ink);color:white;text-decoration:none;padding:14px 20px;border-radius:99px;font-size:.86rem;font-weight:700}
+.source-list{font-size:.8rem;color:var(--muted);line-height:1.7;margin-top:40px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 8px}
+.stat-callout{background:var(--accent-soft);border-radius:18px;padding:22px 24px;color:#773a35}
+.stat-callout .stat-label{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.stat-callout .stat-value{font-size:clamp(3rem,7vw,5.5rem);line-height:1;font-weight:900;letter-spacing:-.08em;margin:10px 0 4px}
+.stat-callout p{font-size:.88rem;margin:0;color:#773a35}
+.chart-summary{margin:18px 0 0;padding:15px 18px;border-left:3px solid var(--accent);background:#f3f1ed;color:#514e49;font-size:.92rem}
+.chart-summary strong{color:var(--ink)}
+.borough-bars{display:grid;gap:18px;margin-top:28px}
+.borough-row{display:grid;grid-template-columns:130px 1fr 76px;gap:14px;align-items:center}
+.borough-name{font-size:.86rem;font-weight:700}
+.borough-track{height:18px;background:#e9e6e1;border-radius:30px;overflow:hidden}
+.borough-fill{height:100%;background:var(--accent);border-radius:30px;transition:width .55s ease}
+.borough-value{text-align:right;font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums}
+.chart-status{font-size:.82rem;color:var(--muted);margin-top:12px}
+.chart-status.error{color:#8c3e37}
+.chart-note{font-size:.8rem;color:var(--muted);margin-top:18px}
+.controls .year-control{min-width:88px}
+@media(max-width:720px){.stat-row{grid-template-columns:1fr}.borough-row{grid-template-columns:95px 1fr 60px;gap:9px}.borough-name,.borough-value{font-size:.78rem}}
+.source-list a{text-decoration-thickness:1px;text-underline-offset:3px}
+footer{padding:26px 24px;background:#1b1b1b;color:#c4c0bb;font-size:.75rem}
+footer .inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:720px){
+ .nav-links{display:none} section{padding:76px 20px} .split,.chart,.insight-grid{grid-template-columns:1fr;gap:24px}
+ .interview-strip,.steps{grid-template-columns:1fr} .hero{min-height:78vh} .chart-card{padding:18px}
+}
+
+/* Version 4: clickable five-borough schematic map */
+.map-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr);gap:26px;align-items:center;margin-top:24px}
+.map-wrap{background:#f3f1ed;border-radius:18px;padding:12px;min-width:0}
+.nyc-map{width:100%;height:auto;display:block;max-height:560px}
+.water-line{fill:none;stroke:#d8d3ca;stroke-width:2;stroke-dasharray:5 9}
+.borough-shape{fill:#d9d4cc;stroke:#fff;stroke-width:7;stroke-linejoin:round;cursor:pointer;transition:fill .18s ease,filter .18s ease;outline:none}
+.borough-shape:hover,.borough-shape:focus{fill:#c78f82;filter:drop-shadow(0 3px 4px rgba(0,0,0,.13))}
+.borough-shape.selected{fill:var(--accent);stroke:#fff;stroke-width:8}
+.map-labels{pointer-events:none;fill:#514d48;font-size:14px;font-weight:800;letter-spacing:1.4px;text-anchor:middle}
+.map-hint{font-size:.75rem;color:var(--muted);text-align:center;margin:0 0 5px}
+.borough-panel{background:#f3f1ed;border-radius:18px;padding:22px;min-height:390px}
+.panel-kicker{font-size:.68rem;font-weight:800;letter-spacing:.15em;color:var(--accent)}
+.borough-panel h3{font-size:1.7rem;margin:9px 0 5px}
+.panel-instruction{font-size:.84rem;color:var(--muted);margin-bottom:18px}
+.panel-metric{border-top:1px solid #d8d3ca;padding:16px 0 13px}
+.panel-metric-head{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;font-weight:800}
+.panel-unit{font-size:.7rem;color:var(--muted);font-weight:400}
+.panel-years{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.panel-years div{background:#fff;border-radius:12px;padding:12px}
+.panel-years small{display:block;color:var(--muted);font-size:.7rem;margin-bottom:4px}
+.panel-years strong{font-size:1.8rem;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.panel-change{font-size:.78rem;color:#5d5a55;margin-top:8px;font-weight:700}
+.panel-takeaway{background:#fff;border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 10px 10px 0;font-size:.82rem;margin:8px 0 0;color:#514e49}
+.map-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:18px}
+.map-footer span:first-child{display:flex;align-items:center;gap:7px}
+.map-key{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+@media(max-width:760px){.map-layout{grid-template-columns:1fr}.borough-panel{min-height:unset}.nyc-map{max-height:440px}}
+@media(max-width:460px){.map-wrap{padding:4px}.map-labels{font-size:12px}.borough-panel{padding:18px}}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Version 3: compact interactive borough visualizations */
+.metric-controls,.view-controls{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.borough-viz{margin-top:24px}
+.grouped-bars{display:grid;gap:20px;margin:26px 0}
+.grouped-row{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}
+.grouped-label{font-size:.82rem;font-weight:800}
+.paired-bars{display:grid;gap:7px}
+.paired-line{display:grid;grid-template-columns:42px 1fr 54px;gap:8px;align-items:center;font-size:.74rem;color:var(--muted)}
+.paired-track{height:12px;background:#e9e6e1;border-radius:20px;overflow:hidden}
+.paired-fill{height:100%;border-radius:20px;transition:width .45s ease}
+.paired-fill.y25{background:var(--bluegray)} .paired-fill.y26{background:var(--accent)}
+.change-bars{display:grid;gap:16px;margin:26px 0}
+.change-row{display:grid;grid-template-columns:112px 1fr 62px;gap:12px;align-items:center}
+.change-track{height:14px;background:#e9e6e1;border-radius:20px;overflow:hidden}
+.change-fill{height:100%;border-radius:20px;transition:width .45s ease}
+.borough-detail{background:#f3f1ed;border-radius:14px;padding:18px;margin-top:18px;min-height:82px}
+.borough-detail strong{display:block;margin-bottom:4px}
+.chart-legend{align-items:center}
+.chart-legend span{display:inline-flex;align-items:center}
+.small-note{font-size:.78rem;color:var(--muted);line-height:1.5}
+@media(max-width:600px){.grouped-row{grid-template-columns:85px 1fr;gap:9px}.change-row{grid-template-columns:85px 1fr 55px;gap:8px}.paired-line{grid-template-columns:34px 1fr 45px}}
+
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav><div class="nav-inner"><div class="brand">NYC, In Focus</div><div class="nav-links"><a href="#context">Context</a><a href="#evidence">Evidence</a><a href="#boroughs">Boroughs</a><a href="#turn">The turn</a><a href="#ask">Explore</a></div></div></nav>
+
+<section class="hero" id="hook">
+ <div class="inner">
+  <div class="hero-mark"><span class="dot"></span> A public-data campaign · New York City</div>
+  <p class="kicker" style="margin-top:34px">Gun violence, seen more clearly</p>
+  <h1>What do the numbers say about <span style="color:var(--accent)">our city?</span></h1>
+  <p class="lede">Explore the numbers behind shooting incidents and victims across New York City.</p>
+  <div class="hero-bottom"><span class="arrow">↓</span><span>Scroll to explore the evidence</span></div>
+ </div>
+</section>
+
+<section class="dark" id="context">
+ <div class="inner">
+  <p class="kicker">01 / Context</p>
+  <div class="split">
+   <div><h2>One city. Many everyday experiences.</h2></div>
+   <div>
+    <p class="lede">Gun violence affects people and communities differently across the city.</p>
+    <p class="muted">This project compares public shooting data by year and borough.</p>
+    <div class="interview-strip">
+     <div><strong>NYC student</strong><span>Everyday routines and mobility</span></div>
+     <div><strong>NYC resident</strong><span>Neighbourhood experience</span></div>
+     <div><strong>Retail business leader</strong><span>Local business perspective</span></div>
+    </div>
+    <p class="muted" style="font-size:.76rem;margin-top:16px">These are the perspectives included in Phase 1 interviews; no quotations or representative claims are implied.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="evidence" id="evidence">
+ <div class="inner">
+  <p class="kicker">02 / Evidence I</p>
+  <h2>Fewer shooting incidents were recorded in the first ten months of 2026.</h2>
+  <p class="lede">A year-to-date comparison shows 536 shooting incidents from January to October 2026, compared with 598 in the same period of 2025.</p>
+  <div class="stat-row" aria-label="Key findings">
+   <div class="stat-callout"><div class="stat-label">Fewer shooting incidents</div><div class="stat-value">−10.4%</div><p>January–October 2026 compared with the same period in 2025.</p></div>
+   <div class="stat-callout"><div class="stat-label">Fewer shooting victims</div><div class="stat-value">−13.0%</div><p>January–October 2026 compared with the same period in 2025.</p></div>
+  </div>
+  <div class="chart-card">
+   <div class="chart-head"><div><h3>NYC shooting incidents</h3><div class="period">January–October · 2025 compared with 2026</div></div><span class="change">↓ 10.4% year over year</span></div>
+   <div class="chart" role="img" aria-label="Shooting incidents: 598 in January to October 2025 and 536 in January to October 2026.">
+    <div class="bar-group"><div class="bar-label"><strong>2025</strong><strong>598</strong></div><div class="bar-track"><div class="bar-fill fill-25" style="width:100%"></div></div></div>
+    <div class="bar-group"><div class="bar-label"><strong>2026</strong><strong>536</strong></div><div class="bar-track"><div class="bar-fill fill-26" style="width:89.6%"></div></div></div>
+   </div>
+   <div class="chart-legend"><span><i class="key" style="background:var(--bluegray)"></i>2025</span><span><i class="key" style="background:var(--accent)"></i>2026</span></div>
+   <p class="chart-summary"><strong>What this means:</strong> 62 fewer shooting incidents were recorded in January–October 2026 than in the same months of 2025, a 10.4% decrease.</p>
+   <p class="caution">Source: NYPD, November 9, 2026. First ten months of each year. NYPD describes these as record-low year-to-date figures; preliminary statistics may be revised.</p>
+  </div>
+ </div>
+</section>
+
+<section id="evidence-two">
+ <div class="inner">
+  <p class="kicker">03 / Evidence II</p>
+  <h2>Victim counts also declined. But incidents and people are not the same measure.</h2>
+  <p class="lede">The number of shooting victims fell from 746 to 649 across the same January–October periods.</p>
+  <div class="insight-grid">
+   <div class="insight"><div class="period">SHOOTING VICTIMS · 2025</div><div class="num">746</div><p>People recorded as shooting victims, January–October 2025.</p></div>
+   <div class="insight"><div class="period">SHOOTING VICTIMS · 2026</div><div class="num">649</div><p>People recorded as shooting victims, January–October 2026.</p><span class="change">↓ 13.0% year over year</span></div>
+  </div>
+  <p class="chart-summary"><strong>What this means:</strong> 97 fewer people were recorded as shooting victims in January–October 2026 than in the same months of 2025, a 13.0% decrease. Each victim count represents a person, not an incident.</p>
+  <div class="chart-card" style="margin-top:18px">
+   <h3>Compare the two measures</h3>
+   <div class="controls" role="group" aria-label="Choose a measure">
+    <button class="measure" data-measure="incidents" aria-pressed="true">Shooting incidents</button>
+    <button class="measure" data-measure="victims" aria-pressed="false">Shooting victims</button>
+   </div>
+   <div id="measure-result" aria-live="polite"><strong>Incidents:</strong> 598 in 2025 and 536 in 2026. An incident is an event, not a count of people.</div>
+  </div>
+  <p class="caution">Source: NYPD, November 9, 2026. Victim totals count people; incident totals count events. The measures should not be added together.</p>
+ </div>
+</section>
+
+<section class="evidence" id="boroughs">
+ <div class="inner">
+  <p class="kicker">04 / Borough comparison</p>
+  <h2>Choose a borough. See its story.</h2>
+  <p class="lede">Click one of New York City's five boroughs to compare shooting incidents and victims in 2025 and 2026.</p>
+  <div class="chart-card map-card">
+   <div class="chart-head"><div><h3>Explore the five boroughs</h3><div class="period">NYPD year-to-date figures · through December 6, 2026</div></div><span class="hero-mark">Select a borough</span></div>
+   <div class="map-layout">
+    <div class="map-wrap">
+     <svg class="nyc-map" viewBox="0 0 760 570" role="group" aria-label="Schematic interactive map of New York City's five boroughs. Select a borough to see shooting figures.">
+      <path class="water-line" d="M38 210 C130 180 180 225 238 204 S350 174 410 200 S560 240 710 195 M45 405 C140 375 220 425 310 394 S490 380 700 430"/>
+      <path class="borough-shape" data-borough="Bronx" tabindex="0" role="button" aria-label="Bronx borough" d="M386 70 L453 48 L520 77 L548 128 L529 178 L491 205 L450 190 L419 218 L385 191 L365 147 Z"/>
+      <path class="borough-shape" data-borough="Manhattan" tabindex="0" role="button" aria-label="Manhattan borough" d="M338 182 L365 166 L386 197 L377 251 L365 305 L346 355 L325 340 L333 291 L341 244 L326 211 Z"/>
+      <path class="borough-shape" data-borough="Queens" tabindex="0" role="button" aria-label="Queens borough" d="M421 220 L470 197 L526 204 L584 235 L645 276 L661 325 L628 363 L577 351 L535 374 L484 348 L444 316 L405 280 Z"/>
+      <path class="borough-shape" data-borough="Brooklyn" tabindex="0" role="button" aria-label="Brooklyn borough" d="M370 329 L406 296 L450 319 L489 353 L527 379 L520 421 L478 445 L426 434 L389 406 L354 380 Z"/>
+      <path class="borough-shape" data-borough="Staten Island" tabindex="0" role="button" aria-label="Staten Island borough" d="M104 414 L143 391 L188 400 L214 433 L202 475 L164 495 L122 480 L93 449 Z"/>
+      <g class="map-labels" aria-hidden="true">
+       <text x="455" y="128">BRONX</text>
+       <text x="349" y="270" transform="rotate(-72 349 270)">MANHATTAN</text>
+       <text x="552" y="291">QUEENS</text>
+       <text x="442" y="390">BROOKLYN</text>
+       <text x="153" y="448">STATEN ISLAND</text>
+      </g>
+     </svg>
+     <p class="map-hint">Tap or click a borough shape. Use Tab and Enter to navigate by keyboard.</p>
+    </div>
+    <aside class="borough-panel" id="borough-panel" aria-live="polite">
+     <div class="panel-kicker">BOROUGH DETAILS</div>
+     <h3 id="selected-borough">Select a borough</h3>
+     <p class="panel-instruction" id="panel-instruction">Choose one of the five boroughs on the map to see its numbers.</p>
+     <div class="panel-metric">
+      <div class="panel-metric-head"><span>Shooting incidents</span><span class="panel-unit">events</span></div>
+      <div class="panel-years"><div><small>2025</small><strong id="inc-2025">—</strong></div><div><small>2026</small><strong id="inc-2026">—</strong></div></div>
+      <div class="panel-change" id="inc-change">Year-over-year change</div>
+     </div>
+     <div class="panel-metric">
+      <div class="panel-metric-head"><span>Shooting victims</span><span class="panel-unit">people</span></div>
+      <div class="panel-years"><div><small>2025</small><strong id="vic-2025">—</strong></div><div><small>2026</small><strong id="vic-2026">—</strong></div></div>
+      <div class="panel-change" id="vic-change">Year-over-year change</div>
+     </div>
+     <p class="panel-takeaway" id="borough-takeaway">Each borough has a different pattern. Select one to compare.</p>
+    </aside>
+   </div>
+   <div class="map-footer"><span><i class="map-key"></i>Selected borough</span><span>Counts are not adjusted for population.</span></div>
+  </div>
+  <p class="chart-summary"><strong>Why this map matters:</strong> Citywide totals can hide differences between boroughs. Selecting each borough makes those differences easier to see, while keeping incidents and victims separate.</p>
+  <p class="small-note">Data period: year-to-date through December 6, 2026, compared with the same period in 2025. Borough totals combine NYPD North and South patrol borough reports where applicable. Figures are preliminary and may be revised. This is a simplified schematic map, not a boundary-accurate geographic map.</p>
+ </div>
+</section>
+
+<section class="dark" id="turn">
+ <div class="inner">
+  <p class="kicker">05 / The turn</p>
+  <p class="turn-quote">A citywide decline is important. <em>It does not tell the whole neighbourhood story.</em></p>
+  <div class="split" style="margin-top:40px">
+   <div><p class="lede">Citywide totals can hide local differences. Borough counts add context, but do not explain why violence happens or capture every community experience.</p></div>
+   <div><p class="muted">Look beyond one citywide number. Compare boroughs, then explore the official precinct reports.</p></div>
+  </div>
+  <div class="steps">
+   <div class="step"><b>01 / LOOK CLOSER</b><p>Move from a citywide total to the location and time fields in the public data.</p></div>
+   <div class="step"><b>02 / ASK QUESTIONS</b><p>Compare patterns carefully and consider what the dataset does not measure.</p></div>
+   <div class="step"><b>03 / KEEP CONTEXT</b><p>Use official records as evidence, not as a complete explanation of community safety.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="ask" id="ask">
+ <div class="inner">
+  <p class="kicker">06 / The ask</p>
+  <div class="ask-box">
+   <div><h2>Look beyond the headline.</h2><p class="lede">Explore the data. Compare the patterns. Ask better questions.</p></div>
+   <a class="cta" href="https://data.cityofnewyork.us/Public-Safety/Shootings-2006-Present-/5ucz-vwe8" target="_blank" rel="noopener">Explore NYPD shooting data ↗</a>
+  </div>
+  <div class="source-list">
+   <strong>Sources & data notes</strong><br>
+   1. <a href="https://www.nyc.gov/site/nypd/news/PR017/nypd-fewest-shooting-incidents-shooting-victims-murders-recorded-history-the" target="_blank" rel="noopener">NYPD announcement, November 9, 2026</a> — January–October comparison.<br>
+   2. <a href="https://data.cityofnewyork.us/Public-Safety/Shootings-2006-Present-/5ucz-vwe8" target="_blank" rel="noopener">NYC Open Data: Shootings (2006–Present)</a> — incident-level public dataset.<br>
+   3. <a href="https://data.cityofnewyork.us/Public-Safety/Shooting-Victims-2006-Present-/pztn-9bne" target="_blank" rel="noopener">NYC Open Data: Shooting Victims (2006–Present)</a> — victim-level public dataset.<br>
+   4. <a href="https://www.nyc.gov/site/nypd/stats/crime-statistics/borough-and-precinct-crime-stats.page" target="_blank" rel="noopener">NYPD Borough and Precinct Crime Statistics</a> — weekly borough and precinct reports.<br>
+   5. Interactive borough map combines year-to-date “Shooting Inc.” and “Shooting Vic.” figures from the latest North and South CompStat reports: <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbxn.pdf" target="_blank" rel="noopener">Bronx North</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbxs.pdf" target="_blank" rel="noopener">Bronx South</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbbn.pdf" target="_blank" rel="noopener">Brooklyn North</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbbs.pdf" target="_blank" rel="noopener">Brooklyn South</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbmn.pdf" target="_blank" rel="noopener">Manhattan North</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbms.pdf" target="_blank" rel="noopener">Manhattan South</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbqn.pdf" target="_blank" rel="noopener">Queens North</a>, <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbqs.pdf" target="_blank" rel="noopener">Queens South</a>, and <a href="https://www.nyc.gov/assets/nypd/downloads/pdf/crime_statistics/cs-en-us-pbsi.pdf" target="_blank" rel="noopener">Staten Island</a>. Reports cover November 30–December 6, 2026.<br>
+   <br>Percentage changes are calculated from NYPD year-to-date counts and rounded to one decimal place. NYPD figures are preliminary and may be revised.
+  </div>
+ </div>
+</section>
+<footer><div class="inner"><span>NYC, IN FOCUS · CAMPAIGN VERSION 4</span><span>Public data. Clearer questions.</span></div></footer>
+<script>
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+ const max = document.documentElement.scrollHeight - window.innerHeight;
+ progress.style.width = (max > 0 ? window.scrollY / max * 100 : 0) + '%';
+});
+const descriptions = {
+ incidents: '<strong>Incidents:</strong> 598 in 2025 and 536 in 2026. An incident is an event, not a count of people.',
+ victims: '<strong>Victims:</strong> 746 in 2025 and 649 in 2026. Victim totals count people affected, not the number of events.'
+};
+document.querySelectorAll('.measure').forEach(button => {
+ button.addEventListener('click', () => {
+  document.querySelectorAll('.measure').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  button.setAttribute('aria-pressed', 'true');
+  document.getElementById('measure-result').innerHTML = descriptions[button.dataset.measure];
+ });
+});
+
+// Latest borough totals from NYPD CompStat reports covering Nov 30-Dec 6, 2026.
+// Year-to-date values combine North + South patrol borough reports where applicable.
+const boroughData = {
+ 'Bronx': {'incidents': {'2025':242,'2026':229}, 'victims': {'2025':303,'2026':277}},
+ 'Brooklyn': {'incidents': {'2025':237,'2026':192}, 'victims': {'2025':295,'2026':238}},
+ 'Manhattan': {'incidents': {'2025':84,'2026':80}, 'victims': {'2025':107,'2026':96}},
+ 'Queens': {'incidents': {'2025':86,'2026':77}, 'victims': {'2025':105,'2026':89}},
+ 'Staten Island': {'incidents': {'2025':11,'2026':13}, 'victims': {'2025':11,'2026':14}}
+};
+const numberFormat = n => n.toLocaleString('en-US');
+const changePercent = (current, previous) => previous ? ((current-previous)/previous)*100 : 0;
+const changeText = value => `${value > 0 ? '+' : ''}${value.toFixed(1)}% ${value < 0 ? 'decrease' : value > 0 ? 'increase' : 'no change'}`;
+function showBorough(name){
+ const d=boroughData[name];
+ if(!d) return;
+ document.querySelectorAll('.borough-shape').forEach(shape=>{
+  const selected=shape.dataset.borough===name;
+  shape.classList.toggle('selected',selected);
+  shape.setAttribute('aria-pressed',String(selected));
+ });
+ document.getElementById('selected-borough').textContent=name;
+ document.getElementById('panel-instruction').textContent='Year-to-date comparison · 2025 vs 2026';
+ document.getElementById('inc-2025').textContent=numberFormat(d.incidents['2025']);
+ document.getElementById('inc-2026').textContent=numberFormat(d.incidents['2026']);
+ document.getElementById('vic-2025').textContent=numberFormat(d.victims['2025']);
+ document.getElementById('vic-2026').textContent=numberFormat(d.victims['2026']);
+ const incChange=changePercent(d.incidents['2026'],d.incidents['2025']);
+ const vicChange=changePercent(d.victims['2026'],d.victims['2025']);
+ document.getElementById('inc-change').textContent=changeText(incChange);
+ document.getElementById('vic-change').textContent=changeText(vicChange);
+ const incDirection=incChange<0?'fewer incidents':incChange>0?'more incidents':'no change in incidents';
+ const vicDirection=vicChange<0?'fewer victims':vicChange>0?'more victims':'no change in victims';
+ document.getElementById('borough-takeaway').textContent=`Compared with the same point in 2025, ${name} recorded ${Math.abs(incChange).toFixed(1)}% ${incDirection} and ${Math.abs(vicChange).toFixed(1)}% ${vicDirection} in 2026.`;
+}
+document.querySelectorAll('.borough-shape').forEach(shape=>{
+ shape.addEventListener('click',()=>showBorough(shape.dataset.borough));
+ shape.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showBorough(shape.dataset.borough);}});
+});
+showBorough('Bronx');
+
+</script>
+</body>
+</html>
